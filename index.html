@@ -641,7 +641,7 @@ function Climb(mode){
   const startY=()=>ground+4-BH0;
   const h={x:W/2,y:startY(),vy:0,face:1,hurt:0,target:null};
   let view=0, floors=0, score=0, lives=3, level=1;
-  let plats=[], top=startY(), lastP=null, chaseY=H, rays=[];
+  let plats=[], top=startY(), lastP=null, chaseY=H, rays=[], birds=[], nextBird=3;
 
   function hudUp(){ setHud('Punkty: '+score, easy?null:lives, 'Etap '+level); }
   function finish(){
@@ -718,6 +718,31 @@ function Climb(mode){
         }
       }
 
+      if(!easy&&level>=2){
+        nextBird-=dt;
+        if(nextBird<=0){
+          const d=Math.random()<.5?1:-1;
+          birds.push({x:d>0?-90:W+90,y:view+70+Math.random()*(H-220),
+            v:d*(90+Math.random()*70+level*10),
+            k:Math.random()<.5?'bird1':'bird2',ph:Math.random()*6});
+          nextBird=Math.max(1.8,6-level*.5)*(.7+Math.random()*.6);
+        }
+        for(const b of birds) b.x+=b.v*dt;
+        birds=birds.filter(b=>b.x>-160&&b.x<W+160&&b.y<view+H+200);
+        if(h.hurt<=0){
+          const hit=birds.find(b=>Math.abs(b.x-h.x)<52&&Math.abs(b.y-(h.y-HERO_H*.5))<46);
+          if(hit){
+            const push=h.x<hit.x?-60:60;
+            hit.y=view+H+9999;
+            h.hurt=1.2; h.vy=BOUNCE*.5;
+            h.x=clamp(h.x+push,HERO_W/2,W-HERO_W/2);
+            ouch(); lives--; hudUp();
+            if(lives<=0){ finish(); return; }
+          }
+        }
+      }
+      h.hurt=Math.max(0,h.hurt-dt);
+
       for(const r of rays){
         if(r.got) continue;
         if(Math.hypot(r.x-h.x,r.y-(h.y-HERO_H*.55))<52){
@@ -747,7 +772,8 @@ function Climb(mode){
       ctx.drawImage(img.base,W/2-BW0/2,ground+4-BH0,BW0,BH0);
       for(const p of plats){ if(!p.gone) drawPlat(p); }
       for(const r of rays) drawRay(r.x,r.y,RAY_A0,false);
-      drawHero('hero',h.x,h.y,{flip:h.face<0});
+      for(const b of birds) drawBird(b.k,b.x,b.y,84,b.ph);
+      drawHero('hero',h.x,h.y,{flip:h.face<0,hurt:h.hurt});
       ctx.restore();
       drawSun(0);
       drawShadow();
