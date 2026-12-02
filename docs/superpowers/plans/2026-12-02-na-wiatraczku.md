@@ -137,7 +137,7 @@ function Fly(mode){
       h.y += h.vy*dt;
       h.hurt = Math.max(0,h.hurt-dt);
 
-      const sufit=HERO_H+6;
+      const sufit=HERO_H+38;
       if(h.y<sufit){ h.y=sufit; if(h.vy<0) h.vy=0; }
       if(h.y>ground){ h.y=ground; if(h.vy>0) h.vy=-VMAX; }
 
@@ -206,8 +206,8 @@ Sprawdzić:
 2. Nagłówek menu mówi „Pięć gier wyciętych z jednego rysunku".
 3. Ekran opisu ma dwa tryby i tekst bez literówek.
 4. HUD pokazuje `Punkty: 0`, trzy serduszka i `Etap 1, do słońca X m`, a licznik metrów **maleje** z każdą sekundą.
-5. Bez trzymania dziewczynka opada i zatrzymuje się na trawie (nie znika pod kartką).
-6. Z trzymaniem wznosi się i zatrzymuje pod górną krawędzią — nie wylatuje poza rysunek.
+5. Bez trzymania dziewczynka opada aż do trawy i **odbija się od niej** — nie znika pod kartką. Odbicie jest zamierzone: spec każe odbijać, żeby postać nie przykleiła się do dołu.
+6. Z trzymaniem wznosi się i zatrzymuje pod górną krawędzią. **Cały wiatraczek musi być widoczny** — sufit `HERO_H+38` uwzględnia kółko rysowane nad postacią (środek `HERO_H+10` nad stopami, promień 22). Gdyby sufit liczył samą postać, wiatraczek byłby ucięty.
 7. Nad jej rękami kręci się wiatraczek, szybciej gdy trzymasz.
 8. Wieża stoi na starcie i odjeżdża w lewo.
 9. Cztery pozostałe gry nadal działają.
