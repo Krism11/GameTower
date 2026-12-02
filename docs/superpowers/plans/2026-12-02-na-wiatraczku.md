@@ -729,6 +729,26 @@ Ma być:
       for(const b of birds) drawBird(b.k,b.x,b.y,84,b.ph);
 ```
 
+- [ ] **Step 5b: Przeskalować też promyki przy zmianie rozmiaru**
+
+`resize()` powstał w zadaniu 2, gdy w `objs` były wyłącznie bramki, więc skaluje
+`o.cy`. Promyki trzymają wysokość w `o.y`, a nie w `cy`. Bez poprawki po zmianie
+rozmiaru kartki bramki przesuwają się, a promyki zostają na starych wysokościach
+— **odrywają się od swoich otworów i mogą wylądować w tuszu**. Dodatkowo
+`o.cy*=k` zapisuje `NaN` na każdym promyku.
+
+W `Fly` zamienić ciało `resize()`.
+
+Było:
+```js
+      if(k!==1){ for(const o of objs) o.cy*=k; h.y*=k; }
+```
+
+Ma być:
+```js
+      if(k!==1){ for(const o of objs){ if(o.t==='ray') o.y*=k; else o.cy*=k; } h.y*=k; }
+```
+
 - [ ] **Step 6: Weryfikacja w przeglądarce**
 
 Przeładować stronę i wkleić:
