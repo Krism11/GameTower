@@ -641,7 +641,7 @@ function Climb(mode){
   const startY=()=>ground+4-BH0;
   const h={x:W/2,y:startY(),vy:0,face:1,hurt:0,target:null};
   let view=0, floors=0, score=0, lives=3, level=1;
-  let plats=[], top=startY(), lastP=null, chaseY=H;
+  let plats=[], top=startY(), lastP=null, chaseY=H, rays=[];
 
   function hudUp(){ setHud('Punkty: '+score, easy?null:lives, 'Etap '+level); }
   function finish(){
@@ -652,12 +652,13 @@ function Climb(mode){
   const HOP=2*Math.abs(BOUNCE)/GRAV;
   function addPlat(){
     const y=top-(110+Math.random()*40);
-    const reach=SPEED*HOP*.8;
+    const reach=SPEED*HOP*.6;
     const prev=plats.length?plats[plats.length-1]:{x:W/2-PW/2};
     const lo=Math.max(6,prev.x-reach), hi=Math.min(W-PW-6,prev.x+reach);
     const x=lo+Math.random()*Math.max(0,hi-lo);
     const p={x:x,bx:x,y:y,k:'normal',ph:Math.random()*6,gone:false,scored:false,spring:false};
     if(Math.random()<1/12) p.spring=true;
+    if(!p.spring&&Math.random()<.45) rays.push({x:x+PW/2,y:y-54,got:false});
     plats.push(p); top=y;
     return p;
   }
@@ -717,6 +718,15 @@ function Climb(mode){
         }
       }
 
+      for(const r of rays){
+        if(r.got) continue;
+        if(Math.hypot(r.x-h.x,r.y-(h.y-HERO_H*.55))<52){
+          r.got=true; score++; hudUp();
+          spark(r.x,r.y,'#ffd900',9); say('+1',r.x,r.y-10,'#1b93dc');
+          beep(700,1150,.1,'triangle',.1);
+        }
+      }
+
       view=Math.min(view,h.y-H*.4);
 
       const nl=1+Math.floor(floors/25);
@@ -728,6 +738,7 @@ function Climb(mode){
       if(h.y>chaseY){ ouch(); finish(); return; }
 
       plats=plats.filter(p=>p.y<view+H+400);
+      rays=rays.filter(r=>!r.got&&r.y<view+H+400);
     },
     draw(){
       ctx.save(); ctx.translate(0,-view);
@@ -735,6 +746,7 @@ function Climb(mode){
       grass(0,ground);
       ctx.drawImage(img.base,W/2-BW0/2,ground+4-BH0,BW0,BH0);
       for(const p of plats){ if(!p.gone) drawPlat(p); }
+      for(const r of rays) drawRay(r.x,r.y,RAY_A0,false);
       drawHero('hero',h.x,h.y,{flip:h.face<0});
       ctx.restore();
       drawSun(0);
