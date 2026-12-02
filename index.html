@@ -62,6 +62,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--marker-blue);ou
 .pick.g2{border-color:var(--marker-red);border-radius:13px 20px 12px 19px}
 .pick.g3{border-color:var(--marker-green);border-radius:18px 12px 21px 14px}
 .pick.g4{border-color:#e8a21c;border-radius:12px 19px 14px 20px}
+.pick.g5{border-color:#7a4fc0;border-radius:19px 12px 20px 13px}
 .pick b{display:block;font-weight:400;font-size:clamp(22px,4.2vmin,28px);line-height:1.1}
 .pick span{display:block;font-size:clamp(15px,2.6vmin,18px);line-height:1.2;margin-top:3px;opacity:.8}
 .pick:active,.go:active{transform:translateY(2px)}
@@ -134,6 +135,12 @@ const GAMES={
     extra:'Promyki nad piętrami dają punkt, a wiatraczek wyrzuca wysoko w górę. Wyżej czekają ptaki, kruche piętra i takie, które jeżdżą w bok.',
     how:{normal:'Prowadzisz ludzika strzałkami, A i D, palcem albo myszką. Skakać nie musisz — odbija się sam.',
          easy:'Prowadzisz ludzika strzałkami, palcem albo myszką. Cienia nie ma, a gdy spadniesz, wracasz na ostatnie piętro.'},
+    modes:[['normal','Zwykła'],['easy','Łatwa']]},
+  fly:{name:'Na wiatraczku', short:'Trzymaj wiatraczek i leć do słońca',
+    lead:'Dziewczynka wyjmuje wiatraczek z górnego piętra i trzyma go przed sobą. Dopóki trzymasz, wiatr ją unosi. Puścisz — opada. Trzeba przelecieć przez bazgroły aż do słońca.',
+    extra:'Promyki w przerwach dają punkt. Wyżej czekają bazgroły, które lecą naprzeciw. Góra kartki zatrzymuje, trawa zabiera serduszko.',
+    how:{normal:'Trzymasz spację, strzałkę w górę albo palec na kartce. Im dłużej trzymasz, tym wyżej lecisz.',
+         easy:'Trzymasz spację albo palec na kartce. Bazgrołów nie ma, a uderzenia nic nie kosztują.'},
     modes:[['normal','Zwykła'],['easy','Łatwa']]}
 };
 const EASY_NOTE='Łatwa gra jest wolniejsza i się nie kończy. Zamykasz ją przyciskiem „Pauza”.';
@@ -811,6 +818,61 @@ function Climb(mode){
   };
 }
 
+/* ================= gra 5: Na wiatraczku ================= */
+function Fly(mode){
+  const easy=mode==='easy';
+  const GRAVF=900, LIFT=1800, VMAX=420;
+  const hx=()=>W*.26;
+  const h={y:0,vy:0,hurt:0};
+  let lives=3, level=1, score=0, dist=0, len=3200, v=easy?200:260;
+  let hold=false, touch=false, spin=0, lastKrok=-1;
+
+  h.y=ground*.55;
+
+  function hudUp(){
+    setHud('Punkty: '+score, easy?null:lives,
+      'Etap '+level+', do słońca '+Math.max(0,Math.ceil((len-dist)/40))+' m');
+  }
+  const up=()=>{ touch=false; };
+  function finish(){
+    removeEventListener('pointerup',up); removeEventListener('pointercancel',up);
+    endGame({title:'Koniec lotu',result:'Punkty: <b>'+score+'</b>',sub:'Etap '+level,
+      score:easy?null:score});
+  }
+  return {
+    finish:finish,
+    start(){ hudUp(); addEventListener('pointerup',up); addEventListener('pointercancel',up); },
+    key(){},
+    tap(){ touch=true; },
+    move(){},
+    tint(){ return Math.min(.85,dist/len*.85); },
+    update(dt){
+      hold = touch || !!(keys.Space||keys.ArrowUp||keys.KeyW);
+      spin += dt*(hold?14:4);
+      h.vy += (hold?(GRAVF-LIFT):GRAVF)*dt;
+      h.vy = clamp(h.vy,-VMAX,VMAX);
+      h.y += h.vy*dt;
+      h.hurt = Math.max(0,h.hurt-dt);
+
+      const sufit=HERO_H+6;
+      if(h.y<sufit){ h.y=sufit; if(h.vy<0) h.vy=0; }
+      if(h.y>ground){ h.y=ground; if(h.vy>0) h.vy=-VMAX; }
+
+      dist += v*dt;
+      const krok=Math.floor(Math.max(0,(len-dist)/40)/10);
+      if(krok!==lastKrok){ lastKrok=krok; hudUp(); }
+    },
+    draw(){
+      const tb=towerBox(), tx=tb.x-dist;
+      if(tx>-tb.w-20) sprite('tower',tx,tb.y,tb.w,tb.h);
+      grass(dist,ground);
+      drawSun(0);
+      drawHero('hero',hx(),h.y,{hurt:h.hurt});
+      wheel(hx(),h.y-HERO_H-10,22,spin);
+    }
+  };
+}
+
 /* ---------- scena w tle menu ---------- */
 const Idle={
   tint(){ return 0; }, update(){},
@@ -835,7 +897,7 @@ function topList(game,mark){
 }
 function showMenu(){
   app='menu'; G=null; hud.hidden=true; jumpBtn.hidden=true; pads.hidden=true; fx=[]; banner=null; sad=0;
-  panel('<h1>Kartka gier'+UNDER+'</h1><p>Cztery gry wycięte z jednego rysunku. W którą gramy?</p><div class="games">'+
+  panel('<h1>Kartka gier'+UNDER+'</h1><p>Pięć gier wyciętych z jednego rysunku. W którą gramy?</p><div class="games">'+
     Object.keys(GAMES).map((k,i)=>'<button class="pick g'+(i+1)+'" type="button" data-act="intro" data-game="'+k+'"'+(k===cfg.game?' data-focus':'')+'><b>'+GAMES[k].name+'</b><span>'+GAMES[k].short+'</span></button>').join('')+
     '</div>'+toggles());
 }
@@ -852,7 +914,7 @@ function startGame(){
   const m=cfg.modes[cfg.game]||'normal';
   fx=[]; banner=null; sad=0; shake=0; hudState.s=hudState.v=hudState.l=undefined;
   for(const k in keys) keys[k]=false;
-  G=({catch:Catch,run:Run,stack:Stack,climb:Climb})[cfg.game](m);
+  G=({catch:Catch,run:Run,stack:Stack,climb:Climb,fly:Fly})[cfg.game](m);
   window.__G=G;
   app='play'; veil.hidden=true; veil.innerHTML=''; hud.hidden=false;
   jumpBtn.hidden=!(coarse&&cfg.game==='catch'&&m!=='two'); pads.hidden=!(coarse&&cfg.game==='catch'&&m==='two');
