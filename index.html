@@ -835,13 +835,13 @@ function Fly(mode){
   }
   const up=()=>{ touch=false; };
   function finish(){
-    removeEventListener('pointerup',up); removeEventListener('pointercancel',up);
+    removeEventListener('pointerup',up); removeEventListener('pointercancel',up); removeEventListener('blur',up);
     endGame({title:'Koniec lotu',result:'Punkty: <b>'+score+'</b>',sub:'Etap '+level,
       score:easy?null:score});
   }
   return {
     finish:finish,
-    start(){ hudUp(); addEventListener('pointerup',up); addEventListener('pointercancel',up); },
+    start(){ hudUp(); addEventListener('pointerup',up); addEventListener('pointercancel',up); addEventListener('blur',up); },
     key(){},
     tap(){ touch=true; },
     move(){},
