@@ -450,7 +450,7 @@ Było:
 ```js
       for(const o of objs){
         const sx=hx()+(o.d-dist);
-        if(!o.passed&&sx<hx()){ o.passed=true; score++; beep(620,900,.09,'triangle',.08); }
+        if(!o.passed&&sx<hx()){ o.passed=true; score++; hudUp(); beep(620,900,.09,'triangle',.08); }
       }
 ```
 
@@ -458,7 +458,7 @@ Ma być:
 ```js
       for(const o of objs){
         const sx=hx()+(o.d-dist);
-        if(!o.passed&&sx<hx()){ o.passed=true; score++; beep(620,900,.09,'triangle',.08); }
+        if(!o.passed&&sx<hx()){ o.passed=true; score++; hudUp(); beep(620,900,.09,'triangle',.08); }
         if(!o.hit&&h.hurt<=0&&Math.abs(sx-hx())<28+HERO_W*.3){
           const gora=h.y-HERO_H*.9, dol=h.y;
           if(gora<o.cy-o.gap/2||dol>o.cy+o.gap/2){
