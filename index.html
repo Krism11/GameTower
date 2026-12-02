@@ -854,7 +854,7 @@ function Fly(mode){
       h.y += h.vy*dt;
       h.hurt = Math.max(0,h.hurt-dt);
 
-      const sufit=HERO_H+6;
+      const sufit=HERO_H+38;
       if(h.y<sufit){ h.y=sufit; if(h.vy<0) h.vy=0; }
       if(h.y>ground){ h.y=ground; if(h.vy>0) h.vy=-VMAX; }
 
