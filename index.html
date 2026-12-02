@@ -825,7 +825,7 @@ function Fly(mode){
   const SUFIT=HERO_H+38;   // 38 = 10 (wiatraczek nad glowa) + 22 (promien) + 6 marginesu
   const hx=()=>W*.26;
   const h={y:0,vy:0,hurt:0};
-  let lives=3, level=1, score=0, dist=0, len=0, v=0, objs=[], phase='fly', pt=0;
+  let lives=3, level=1, score=0, dist=0, len=0, v=0, objs=[], phase='fly', pt=0, birds=[], nextBird=3;
   let hold=false, touch=false, spin=0, lastKrok=-1, lastGround=ground;
 
   h.y=ground*.55;
@@ -845,6 +845,7 @@ function Fly(mode){
       const lo=gap/2+(SUFIT-HERO_H*.9)+20, hi=ground-gap/2-40;
       const cy=lo+Math.random()*Math.max(0,hi-lo);
       objs.push({t:'gate',d:d,gap:gap,cy:cy,hit:false,passed:false});
+      if(Math.random()<.5) objs.push({t:'ray',d:d,y:cy,got:false});
       d+=v*(1.4+Math.random()*.5);
     }
   }
@@ -907,8 +908,30 @@ function Fly(mode){
         showBanner('Jesteś u słońca!'); confetti(); hudUp();
         return;
       }
+      if(!easy&&level>=2){
+        nextBird-=dt;
+        if(nextBird<=0){
+          birds.push({x:W+90,y:60+Math.random()*(ground-160),
+            vx:-(v*.6+80),k:Math.random()<.5?'bird1':'bird2',ph:Math.random()*6});
+          nextBird=Math.max(1.6,5-level*.4)*(.7+Math.random()*.6);
+        }
+        for(const b of birds) b.x+=b.vx*dt;
+        birds=birds.filter(b=>b.x>-120);
+        if(h.hurt<=0){
+          const traf=birds.find(b=>Math.abs(b.x-hx())<52&&Math.abs(b.y-(h.y-HERO_H*.5))<46);
+          if(traf){ traf.x=-9999; if(uderz()) return; }
+        }
+      }
       for(const o of objs){
         const sx=hx()+(o.d-dist);
+        if(o.t==='ray'){
+          if(!o.got&&Math.hypot(sx-hx(),o.y-(h.y-HERO_H*.5))<48){
+            o.got=true; score++; hudUp();
+            spark(sx,o.y,'#ffd900',9); say('+1',sx,o.y-10,'#1b93dc');
+            beep(700,1150,.1,'triangle',.1);
+          }
+          continue;
+        }
         if(!o.passed&&sx<hx()){ o.passed=true; score++; hudUp(); beep(620,900,.09,'triangle',.08); }
         if(!o.hit&&h.hurt<=0&&Math.abs(sx-hx())<28+HERO_W*.3){
           const gora=h.y-HERO_H*.9, dol=h.y;
@@ -926,7 +949,12 @@ function Fly(mode){
       if(tx>-tb.w-20) sprite('tower',tx,tb.y,tb.w,tb.h);
       grass(dist,ground);
       drawSun(0);
-      for(const o of objs) drawGate(o);
+      for(const o of objs){
+        const sx=hx()+(o.d-dist);
+        if(o.t==='ray'){ if(!o.got&&sx>-60&&sx<W+60) drawRay(sx,o.y,RAY_A0,false); }
+        else drawGate(o);
+      }
+      for(const b of birds) drawBird(b.k,b.x,b.y,84,b.ph);
       drawHero('hero',hx(),h.y,{hurt:h.hurt});
       wheel(hx(),h.y-HERO_H-10,22,spin);
     }
