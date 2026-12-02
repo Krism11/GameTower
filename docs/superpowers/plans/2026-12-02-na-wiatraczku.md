@@ -546,6 +546,7 @@ W `Fly`, w `update(dt)`, bezpośrednio po linii `h.hurt = Math.max(0,h.hurt-dt);
 
 ```js
       if(phase==='sun'){
+        h.vy=0; h.y=clamp(h.y,SUFIT,ground);
         pt+=dt;
         if(pt>1.4){ level++; dist=0; build(); phase='fly'; pt=0; showBanner('Etap '+level); hudUp(); }
         return;
