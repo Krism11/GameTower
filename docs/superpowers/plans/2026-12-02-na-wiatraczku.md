@@ -105,6 +105,7 @@ W `index.html` wstawić przed linią `/* ---------- scena w tle menu ---------- 
 function Fly(mode){
   const easy=mode==='easy';
   const GRAVF=900, LIFT=1800, VMAX=420;
+  const SUFIT=HERO_H+38;   // 38 = 10 (wiatraczek nad glowa) + 22 (promien) + 6 marginesu
   const hx=()=>W*.26;
   const h={y:0,vy:0,hurt:0};
   let lives=3, level=1, score=0, dist=0, len=3200, v=easy?200:260;
@@ -137,8 +138,7 @@ function Fly(mode){
       h.y += h.vy*dt;
       h.hurt = Math.max(0,h.hurt-dt);
 
-      const sufit=HERO_H+38;
-      if(h.y<sufit){ h.y=sufit; if(h.vy<0) h.vy=0; }
+      if(h.y<SUFIT){ h.y=SUFIT; if(h.vy<0) h.vy=0; }
       if(h.y>ground){ h.y=ground; if(h.vy>0) h.vy=-VMAX; }
 
       dist += v*dt;
@@ -259,7 +259,7 @@ W `Fly`, po funkcji `hudUp()`, dopisać:
     const gap=Math.max(150,(easy?300:240)-(level-1)*14);
     let d=700;
     while(d<len-400){
-      const lo=gap/2+40, hi=ground-gap/2-40;
+      const lo=gap/2+(SUFIT-HERO_H*.9)+20, hi=ground-gap/2-40;
       const cy=lo+Math.random()*Math.max(0,hi-lo);
       objs.push({t:'gate',d:d,gap:gap,cy:cy,hit:false,passed:false});
       d+=v*(1.4+Math.random()*.5);
