@@ -286,14 +286,28 @@ W `Fly`, po `build()` (jako kolejna deklaracja funkcji, przed `return`), dopisa�
     const sx=hx()+(o.d-dist);
     if(sx<-40||sx>W+40) return;
     const top=o.cy-o.gap/2, bot=o.cy+o.gap/2;
-    for(let y=-12;y<top;y+=26)
+    for(let y=top-15;y>-30;y-=26)
       drawBlot({x:sx+Math.sin(y*.3+o.d)*5,y:y,r:15,seed:(o.d+y)%97});
-    for(let y=bot;y<ground+22;y+=26)
+    for(let y=bot+15;y<ground+22;y+=26)
       drawBlot({x:sx+Math.sin(y*.3+o.d)*5,y:y,r:15,seed:(o.d+y)%97});
   }
 ```
 
-Kleksy zaczynają się nad kartką (`y=-12`) i kończą pod trawą (`ground+22`), żeby słupek nie miał widocznego końca.
+**Obie pętle muszą być zakotwiczone na krawędziach otworu, nie na krawędziach
+kartki.** Gdyby górna pętla szła od `y=-12` w dół, jej ostatni kleks lądowałby
+gdziekolwiek w przedziale `[top-26, top)` — zależnie od `cy` — i wchodziłby w
+otwór raz o kilka, raz o kilkanaście pikseli. Rysowana przerwa byłaby wtedy
+węższa niż ta, którą sprawdza kolizja w zadaniu 3, i to o losową wartość przy
+każdej bramce.
+
+Idąc od `top-15` w górę i od `bot+15` w dół, kleks wchodzi w otwór o jakieś trzy
+piksele, **symetrycznie z obu stron**. To właściwa strona błędu: gracz widzi
+odrobinę mniej miejsca, niż naprawdę ma, więc najwyżej ominie coś
+niepotrzebnie. Odwrotny błąd — tusz kończący się przed krawędzią otworu —
+oznaczałby ginięcie w pustce.
+
+Kolumny kończą się poza kartką (`-30` u góry, `ground+22` u dołu), żeby słupek
+nie miał widocznego końca.
 
 - [ ] **Step 5: Liczyć minięte bramki**
 
@@ -315,6 +329,35 @@ W `Fly`, w `draw()`, bezpośrednio po `drawSun(0);`, wstawić:
 ```js
       for(const o of objs) drawGate(o);
 ```
+
+- [ ] **Step 6b: Przeżyć zmianę rozmiaru kartki**
+
+`cy` to bezwzględna pozycja na ekranie, a `ground` zmienia się przy zmianie
+rozmiaru okna albo obróceniu telefonu (w pionie `H` waha się od 600 do 820).
+Bez obsługi tej zmiany bramki zostałyby na starych wysokościach, a przy
+mniejszej kartce otwory mogłyby wylądować pod trawą. `Run` nie ma tego
+problemu, bo trzyma wysokości względem ziemi; `Fly` trzyma je bezwzględnie.
+
+W `Fly` dopisać do stanu zapamiętaną wysokość ziemi:
+
+```js
+  let hold=false, touch=false, spin=0, lastKrok=-1, lastGround=ground;
+```
+
+I dodać metodę `resize` do zwracanego obiektu, zaraz po `move(){}`:
+
+```js
+    resize(){
+      const k=ground/lastGround;
+      if(k!==1){ for(const o of objs) o.cy*=k; h.y*=k; }
+      lastGround=ground;
+    },
+```
+
+Silnik aktualizuje `ground` **przed** wywołaniem `G.resize(oldW)`, więc wewnątrz
+tej metody `ground` jest już nowe, a `lastGround` wciąż stare. `h.y` skaluje się
+razem z bramkami, żeby dziewczynka nie przeskoczyła względem trasy. `gap`
+zostaje bez zmian — przerwa ma być tak samo duża niezależnie od wielkości okna.
 
 - [ ] **Step 7: Weryfikacja w przeglądarce**
 
