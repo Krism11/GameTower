@@ -167,10 +167,25 @@ w przeglądarce:
 
 ## Do przestrojenia po zagraniu
 
+### Rozstrzygnięte w trakcie budowy
+
+**Rozstaw pięter był za szeroki.** Generator ograniczał poziomy rozrzut do
+`SPEED × HOP × 0.8`, czyli 345 px, licząc od pełnego czasu wyskoku (0,92 s).
+Gracz ma jednak tylko tyle, ile trwa opadanie do wysokości następnego piętra —
+około 0,64 s, czyli ok. 303 px. Generator mógł więc postawić piętro dalej, niż
+da się dolecieć. Mnożnik zmieniony na 0,6 (259 px).
+
+### Nadal otwarte
+
 Dwie wartości zgadnięte, do zweryfikowania w praktyce:
 
-- **25 pięter na etap** — przy tym tempie pierwsze ptaki pojawią się po ok. 40
-  sekundach. Może być za późno.
+- **25 pięter na etap** — przy pełnym wyskoku co 0,92 s to minimum ok. 23
+  sekundy do pierwszych ptaków, w praktyce więcej. Zostawione bez zmian, bo
+  nie dało się tego ocenić bez zagrania: wymaga ludzkiego oka.
+- **Szerokość kartki a trudność** — w układzie poziomym kartka ma 800 px, a
+  piętro 110 px; w pionie kartka ma 450 px. Gra jest wyraźnie trudniejsza na
+  szerokim ekranie. Poprawka rozstawu powinna to złagodzić, ale jeśli nie
+  wystarczy, rozstaw trzeba uzależnić od szerokości kartki.
 - **Zatrzymywanie na krawędziach** — klasyczne gry tego typu pozwalają wyjść
   lewą stroną i wrócić prawą, co ratuje w ciasnych sytuacjach. Odrzucone, bo na
   kartce wygląda nienaturalnie, ale warto sprawdzić, czy gra nie jest przez to
