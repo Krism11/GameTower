@@ -857,6 +857,14 @@ function Fly(mode){
     for(let y=bot+15;y<ground+22;y+=26)
       drawBlot({x:sx+Math.sin(y*.3+o.d)*5,y:y,r:15,seed:(o.d+y)%97});
   }
+  function uderz(){
+    if(h.hurt>0) return false;
+    h.hurt=1.2; ouch();
+    if(easy) return false;
+    lives--; hudUp();
+    if(lives<=0){ finish(); return true; }
+    return false;
+  }
   const up=()=>{ touch=false; };
   function finish(){
     removeEventListener('pointerup',up); removeEventListener('pointercancel',up); removeEventListener('blur',up);
@@ -884,12 +892,19 @@ function Fly(mode){
       h.hurt = Math.max(0,h.hurt-dt);
 
       if(h.y<SUFIT){ h.y=SUFIT; if(h.vy<0) h.vy=0; }
-      if(h.y>ground){ h.y=ground; if(h.vy>0) h.vy=-VMAX; }
+      if(h.y>ground){ h.y=ground; h.vy=-VMAX; if(uderz()) return; }
 
       dist += v*dt;
       for(const o of objs){
         const sx=hx()+(o.d-dist);
         if(!o.passed&&sx<hx()){ o.passed=true; score++; hudUp(); beep(620,900,.09,'triangle',.08); }
+        if(!o.hit&&h.hurt<=0&&Math.abs(sx-hx())<28+HERO_W*.3){
+          const gora=h.y-HERO_H*.9, dol=h.y;
+          if(gora<o.cy-o.gap/2||dol>o.cy+o.gap/2){
+            o.hit=true;
+            if(uderz()) return;
+          }
+        }
       }
       const krok=Math.floor(Math.max(0,(len-dist)/40)/10);
       if(krok!==lastKrok){ lastKrok=krok; hudUp(); }
