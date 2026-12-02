@@ -825,7 +825,7 @@ function Fly(mode){
   const SUFIT=HERO_H+38;   // 38 = 10 (wiatraczek nad glowa) + 22 (promien) + 6 marginesu
   const hx=()=>W*.26;
   const h={y:0,vy:0,hurt:0};
-  let lives=3, level=1, score=0, dist=0, len=0, v=0, objs=[];
+  let lives=3, level=1, score=0, dist=0, len=0, v=0, objs=[], phase='fly', pt=0;
   let hold=false, touch=false, spin=0, lastKrok=-1, lastGround=ground;
 
   h.y=ground*.55;
@@ -890,11 +890,22 @@ function Fly(mode){
       h.vy = clamp(h.vy,-VMAX,VMAX);
       h.y += h.vy*dt;
       h.hurt = Math.max(0,h.hurt-dt);
+      if(phase==='sun'){
+        pt+=dt;
+        if(pt>1.4){ level++; dist=0; build(); phase='fly'; pt=0; showBanner('Etap '+level); hudUp(); }
+        return;
+      }
 
       if(h.y<SUFIT){ h.y=SUFIT; if(h.vy<0) h.vy=0; }
       if(h.y>ground){ h.y=ground; h.vy=-VMAX; if(uderz()) return; }
 
       dist += v*dt;
+      if(dist>=len){
+        dist=len; phase='sun'; pt=0; score+=10;
+        say('+10',hx(),h.y-HERO_H-20);
+        showBanner('Jesteś u słońca!'); confetti(); hudUp();
+        return;
+      }
       for(const o of objs){
         const sx=hx()+(o.d-dist);
         if(!o.passed&&sx<hx()){ o.passed=true; score++; hudUp(); beep(620,900,.09,'triangle',.08); }
