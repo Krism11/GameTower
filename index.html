@@ -880,7 +880,7 @@ function Fly(mode){
     move(){},
     resize(){
       const k=ground/lastGround;
-      if(k!==1){ for(const o of objs) o.cy*=k; h.y*=k; }
+      if(k!==1){ for(const o of objs){ if(o.t==='ray') o.y*=k; else o.cy*=k; } h.y*=k; }
       lastGround=ground;
     },
     tint(){ return Math.min(.85,dist/len*.85); },
