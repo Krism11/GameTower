@@ -826,7 +826,7 @@ function Fly(mode){
   const hx=()=>W*.26;
   const h={y:0,vy:0,hurt:0};
   let lives=3, level=1, score=0, dist=0, len=0, v=0, objs=[];
-  let hold=false, touch=false, spin=0, lastKrok=-1;
+  let hold=false, touch=false, spin=0, lastKrok=-1, lastGround=ground;
 
   h.y=ground*.55;
   build();
@@ -852,9 +852,9 @@ function Fly(mode){
     const sx=hx()+(o.d-dist);
     if(sx<-40||sx>W+40) return;
     const top=o.cy-o.gap/2, bot=o.cy+o.gap/2;
-    for(let y=-12;y<top;y+=26)
+    for(let y=top-15;y>-30;y-=26)
       drawBlot({x:sx+Math.sin(y*.3+o.d)*5,y:y,r:15,seed:(o.d+y)%97});
-    for(let y=bot;y<ground+22;y+=26)
+    for(let y=bot+15;y<ground+22;y+=26)
       drawBlot({x:sx+Math.sin(y*.3+o.d)*5,y:y,r:15,seed:(o.d+y)%97});
   }
   const up=()=>{ touch=false; };
@@ -869,6 +869,11 @@ function Fly(mode){
     key(){},
     tap(){ touch=true; },
     move(){},
+    resize(){
+      const k=ground/lastGround;
+      if(k!==1){ for(const o of objs) o.cy*=k; h.y*=k; }
+      lastGround=ground;
+    },
     tint(){ return Math.min(.85,dist/len*.85); },
     update(dt){
       hold = touch || !!(keys.Space||keys.ArrowUp||keys.KeyW);
