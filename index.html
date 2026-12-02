@@ -778,7 +778,14 @@ function Climb(mode){
       const sp=(easy||floors<3)?0:(40+(level-1)*18);
       chaseY=Math.min(chaseY-sp*dt,view+H);
 
-      if(h.y>chaseY){ ouch(); finish(); return; }
+      if(h.y>chaseY){
+        if(!easy){ ouch(); finish(); return; }
+        const p=(lastP&&!lastP.gone)?lastP:plats.find(q=>!q.gone);
+        if(p){ h.x=p.x+PW/2; h.y=p.y; }
+        else { h.x=W/2; h.y=startY(); }
+        h.vy=BOUNCE; h.target=null;
+        view=Math.min(view,h.y-H*.4);
+      }
 
       plats=plats.filter(p=>p.y<view+H+400);
       rays=rays.filter(r=>!r.got&&r.y<view+H+400);
