@@ -615,7 +615,15 @@ Tryb łatwy jest użyty celowo: bez serduszek postać nie zginie po drodze, wię
 
 Sprawdzić:
 1. Pojawia się co najmniej jeden wpis z `Etap 2`, potem `Etap 3`.
-2. Każdy kolejny etap przychodzi **później** niż poprzedni — trasa się wydłuża.
+2. Licznik „do słońca" startuje w każdym kolejnym etapie od **większej** liczby metrów — trasa się wydłuża (3800, 4400, 5000 px i dalej co 600).
+
+   Uwaga: **nie** oczekuj, że kolejny etap potrwa dłużej w sekundach. Czas etapu
+   to `len/v`, a rośnie tylko wtedy, gdy `len/v` jest poniżej `600/34 ≈ 17,6`.
+   W trybie zwykłym tak jest (14,6 → 15,0 → 15,2 s, czyli etapy się wydłużają),
+   ale w łatwym `len/v` startuje od 19,0 s i leciutko maleje (19,0 → 18,8 →
+   18,7). To nie jest błąd: w trybie łatwym chodzi o spokojny lot bez końca, a
+   różnica rzędu dwóch procent na etap jest niezauważalna. Spec obiecuje dłuższą
+   trasę, nie dłuższy czas.
 3. Punkty skaczą o 10 przy każdym dolocie.
 4. Licznik „do słońca" zeruje się przy dolocie i zaczyna od nowa z większą liczbą.
 5. Konsola bez błędów.
