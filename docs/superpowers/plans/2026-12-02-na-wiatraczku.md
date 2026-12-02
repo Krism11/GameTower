@@ -34,7 +34,8 @@ Każdy skrypt musi najpierw wyjść do menu: nacisnąć `pauseBtn`, potem
 - Wszystko w jednym pliku `index.html`. Nie tworzyć nowych plików z kodem, nie dodawać zależności, nie wprowadzać kroku budowania.
 - Zero nowych sprite'ów. Wolno używać wyłącznie: `hero`, `wheel`, `bird1`, `bird2`, `ray`, `sun`, `tower`, plus rysowane kodem kleksy i trawę.
 - Cały tekst widoczny dla gracza po polsku, tym samym tonem co istniejące opisy w `GAMES` — zwracanie się do gracza na „ty", krótkie zdania, bez żargonu.
-- Nie zmieniać zachowania czterech istniejących gier.
+- Nie zmieniać zachowania czterech istniejących gier, **z jednym wyjątkiem**: zadanie 7 celowo zmienia odświeżanie HUD-u w „Biegiem do wieży", żeby obie gry z licznikiem metrów zachowywały się tak samo. Poza tym jednym punktem `Run`, `Catch` i `Stack` zostają nietknięte.
+- HUD z licznikiem metrów odświeża się **co 10 metrów**, nie co klatkę. Zapis do DOM sześćdziesiąt razy na sekundę dla liczby, która i tak zmienia się wolniej, jest marnotrawstwem. Zmiany punktów, serduszek i etapu odświeżają HUD natychmiast, bez progu.
 - Korzystać z istniejących funkcji pomocniczych zamiast pisać własne: `clamp`, `sprite`, `grass`, `drawSun`, `drawHero`, `drawBird`, `drawRay`, `drawBlot`, `wheel`, `spark`, `say`, `showBanner`, `confetti`, `ouch`, `beep`, `setHud`, `endGame`, `towerBox`.
 - Stałe lotu (nie zmieniać bez powodu): grawitacja `900`, siła wiatru `1800`, prędkość pionowa przycięta do `±420`, pozycja pozioma postaci `W * 0.26`.
 - Układ współrzędnych: zwykły układ ekranu, `y` rośnie w dół, `h.y` to **stopy** postaci. Brak kamery i brak przesunięć `translate`.
@@ -107,7 +108,7 @@ function Fly(mode){
   const hx=()=>W*.26;
   const h={y:0,vy:0,hurt:0};
   let lives=3, level=1, score=0, dist=0, len=3200, v=easy?200:260;
-  let hold=false, touch=false, spin=0;
+  let hold=false, touch=false, spin=0, lastKrok=-1;
 
   h.y=ground*.55;
 
@@ -141,7 +142,8 @@ function Fly(mode){
       if(h.y>ground){ h.y=ground; if(h.vy>0) h.vy=-VMAX; }
 
       dist += v*dt;
-      hudUp();
+      const krok=Math.floor(Math.max(0,(len-dist)/40)/10);
+      if(krok!==lastKrok){ lastKrok=krok; hudUp(); }
     },
     draw(){
       const tb=towerBox(), tx=tb.x-dist;
@@ -295,14 +297,16 @@ Kleksy zaczynają się nad kartką (`y=-12`) i kończą pod trawą (`ground+22`)
 
 - [ ] **Step 5: Liczyć minięte bramki**
 
-W `Fly`, w `update(dt)`, bezpośrednio przed `hudUp();`, wstawić:
+W `Fly`, w `update(dt)`, bezpośrednio przed linią zaczynającą się od `const krok=`, wstawić:
 
 ```js
       for(const o of objs){
         const sx=hx()+(o.d-dist);
-        if(!o.passed&&sx<hx()){ o.passed=true; score++; beep(620,900,.09,'triangle',.08); }
+        if(!o.passed&&sx<hx()){ o.passed=true; score++; hudUp(); beep(620,900,.09,'triangle',.08); }
       }
 ```
+
+Zdobycie punktu woła `hudUp()` **od razu**. Próg co 10 metrów dotyczy wyłącznie samego licznika odległości; punkty, serduszka i etap mają pojawiać się natychmiast.
 
 - [ ] **Step 6: Narysować bramki**
 
@@ -616,13 +620,13 @@ W `Fly`, w `update(dt)`, w pętli po `objs`, na jej początku wstawić obsługę
         const sx=hx()+(o.d-dist);
         if(o.t==='ray'){
           if(!o.got&&Math.hypot(sx-hx(),o.y-(h.y-HERO_H*.5))<48){
-            o.got=true; score++;
+            o.got=true; score++; hudUp();
             spark(sx,o.y,'#ffd900',9); say('+1',sx,o.y-10,'#1b93dc');
             beep(700,1150,.1,'triangle',.1);
           }
           continue;
         }
-        if(!o.passed&&sx<hx()){ o.passed=true; score++; beep(620,900,.09,'triangle',.08); }
+        if(!o.passed&&sx<hx()){ o.passed=true; score++; hudUp(); beep(620,900,.09,'triangle',.08); }
         if(!o.hit&&h.hurt<=0&&Math.abs(sx-hx())<28+HERO_W*.3){
           const gora=h.y-HERO_H*.9, dol=h.y;
           if(gora<o.cy-o.gap/2||dol>o.cy+o.gap/2){
@@ -914,3 +918,130 @@ git commit -m "Remove the Fly pointer listeners on finish"
 ```
 
 Jeśli krok 6 nie wykazał problemu, pominąć ten commit.
+
+---
+
+### Task 7: Ten sam próg HUD-u w „Biegiem do wieży"
+
+„Na wiatraczku" i „Biegiem do wieży" to jedyne dwie gry z licznikiem metrów.
+Po zadaniu 1 pierwsza odświeża HUD co 10 metrów, a druga nadal co klatkę. To
+zadanie wyrównuje je, żeby zestaw zachowywał się spójnie.
+
+**Uwaga, bez której zadanie wprowadzi błąd:** `Run` w dwóch miejscach zmienia
+stan HUD-u, **nie wołając `hudUp()`** — liczy na to, że odświeżenie na końcu
+`update` i tak nastąpi w tej samej klatce. Samo odcięcie tego odświeżenia
+sprawiłoby, że utrata serduszka i zebranie promyka nie byłyby widoczne. Oba
+miejsca trzeba naprawić **przed** założeniem progu.
+
+**Files:**
+- Modify: `index.html` — funkcja `Run`
+
+**Interfaces:**
+- Consumes: istniejąca funkcja `Run(mode)` i jej `hudUp()`
+- Produces: nic — zmiana jest wewnętrzna dla `Run`
+
+- [ ] **Step 1: Dodać stan progu**
+
+W `Run` rozszerzyć linię ze stanem.
+
+Było:
+```js
+  let lives=3,level=1,score=0,dist=0,len=0,v=0,objs=[],phase='run',pt=0;
+```
+
+Ma być:
+```js
+  let lives=3,level=1,score=0,dist=0,len=0,v=0,objs=[],phase='run',pt=0,lastKrok=-1;
+```
+
+- [ ] **Step 2: Odświeżać HUD przy zebraniu promyka**
+
+W `Run`, w `update(dt)`, w gałęzi `if(o.t==='ray')`.
+
+Było:
+```js
+          if(dx<46&&ry>top-14&&ry<feet){ o.gone=true; score++; spark(sx,ry,'#ffd900',8); beep(700,1150,.1,'triangle',.1); }
+```
+
+Ma być:
+```js
+          if(dx<46&&ry>top-14&&ry<feet){ o.gone=true; score++; hudUp(); spark(sx,ry,'#ffd900',8); beep(700,1150,.1,'triangle',.1); }
+```
+
+- [ ] **Step 3: Odświeżać HUD przy stracie serduszka**
+
+W `Run`, w `update(dt)`, w gałęzi obsługującej trafienie.
+
+Było:
+```js
+          if(hit){ o.hit=true; h.hurt=1.2; ouch(); if(!easy){ lives--; if(lives<=0){ hudUp(); finish(); return; } } }
+```
+
+Ma być:
+```js
+          if(hit){ o.hit=true; h.hurt=1.2; ouch(); if(!easy){ lives--; hudUp(); if(lives<=0){ finish(); return; } } }
+```
+
+`hudUp()` przeniesione przed sprawdzenie, więc pokrywa teraz **oba** przypadki:
+stratę, po której gra trwa, i tę ostatnią.
+
+- [ ] **Step 4: Założyć próg na odświeżanie z odległości**
+
+W `Run`, na końcu `update(dt)`.
+
+Było:
+```js
+      hudUp();
+    },
+```
+
+Ma być:
+```js
+      const krok=Math.floor(Math.max(0,(len-dist)/40)/10);
+      if(krok!==lastKrok){ lastKrok=krok; hudUp(); }
+    },
+```
+
+- [ ] **Step 5: Weryfikacja w przeglądarce**
+
+Przeładować stronę i wkleić:
+
+```js
+const v=document.getElementById('veil');
+if(v.hidden) document.getElementById('pauseBtn').click();
+await new Promise(r=>setTimeout(r,150));
+(v.querySelector('[data-act="finish"]')||{click(){}}).click();
+await new Promise(r=>setTimeout(r,150));
+(v.querySelector('[data-act="menu"]')||{click(){}}).click();
+await new Promise(r=>setTimeout(r,150));
+v.querySelector('[data-act="intro"][data-game="run"]').click();
+await new Promise(r=>setTimeout(r,150));
+v.querySelector('[data-act="start"]').click();
+await new Promise(r=>setTimeout(r,300));
+const serca=()=>document.querySelectorAll('#lives span:not(.lost)').length;
+const G=window.__G, slad=[], metry=new Set();
+let ost=serca();
+for(let i=0;i<3600;i++){
+  G.update(1/60);
+  metry.add(document.getElementById('level').textContent);
+  const s=serca();
+  if(s!==ost){ slad.push({sekunda:+(i/60).toFixed(2), serca:s}); ost=s; }
+  if(!v.hidden) break;
+}
+({straty:slad, roznychNapisowHud:metry.size,
+  ekran:v.textContent.replace(/\s+/g,' ').slice(0,60)});
+```
+
+Sprawdzić:
+1. `straty` nie jest puste — serduszka ubywają i **widać to na HUD-zie natychmiast**, a nie z opóźnieniem. To jest sedno tego zadania: gdyby kroki 2 i 3 zostały pominięte, ta lista byłaby pusta mimo przegranej.
+2. Gra kończy się ekranem „Koniec gry" po trzech stratach.
+3. `roznychNapisowHud` jest wyraźnie mniejsze niż liczba klatek — licznik metrów faktycznie skacze progami, a nie tyka co klatkę.
+4. Licznik „do wieży" nadal maleje i dochodzi do zera przy wieży.
+5. Konsola bez błędów.
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add index.html
+git commit -m "Throttle the metre counter in Biegiem do wieży to match Na wiatraczku"
+```
