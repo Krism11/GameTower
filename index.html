@@ -824,14 +824,37 @@ function Fly(mode){
   const GRAVF=900, LIFT=1800, VMAX=420;
   const hx=()=>W*.26;
   const h={y:0,vy:0,hurt:0};
-  let lives=3, level=1, score=0, dist=0, len=3200, v=easy?200:260;
+  let lives=3, level=1, score=0, dist=0, len=0, v=0, objs=[];
   let hold=false, touch=false, spin=0, lastKrok=-1;
 
   h.y=ground*.55;
+  build();
 
   function hudUp(){
     setHud('Punkty: '+score, easy?null:lives,
       'Etap '+level+', do słońca '+Math.max(0,Math.ceil((len-dist)/40))+' m');
+  }
+  function build(){
+    v=(easy?200:260)+(level-1)*34;
+    len=3200+level*600;
+    objs=[];
+    const gap=Math.max(150,(easy?300:240)-(level-1)*14);
+    let d=700;
+    while(d<len-400){
+      const lo=gap/2+40, hi=ground-gap/2-40;
+      const cy=lo+Math.random()*Math.max(0,hi-lo);
+      objs.push({t:'gate',d:d,gap:gap,cy:cy,hit:false,passed:false});
+      d+=v*(1.4+Math.random()*.5);
+    }
+  }
+  function drawGate(o){
+    const sx=hx()+(o.d-dist);
+    if(sx<-40||sx>W+40) return;
+    const top=o.cy-o.gap/2, bot=o.cy+o.gap/2;
+    for(let y=-12;y<top;y+=26)
+      drawBlot({x:sx+Math.sin(y*.3+o.d)*5,y:y,r:15,seed:(o.d+y)%97});
+    for(let y=bot;y<ground+22;y+=26)
+      drawBlot({x:sx+Math.sin(y*.3+o.d)*5,y:y,r:15,seed:(o.d+y)%97});
   }
   const up=()=>{ touch=false; };
   function finish(){
@@ -859,6 +882,10 @@ function Fly(mode){
       if(h.y>ground){ h.y=ground; if(h.vy>0) h.vy=-VMAX; }
 
       dist += v*dt;
+      for(const o of objs){
+        const sx=hx()+(o.d-dist);
+        if(!o.passed&&sx<hx()){ o.passed=true; score++; hudUp(); beep(620,900,.09,'triangle',.08); }
+      }
       const krok=Math.floor(Math.max(0,(len-dist)/40)/10);
       if(krok!==lastKrok){ lastKrok=krok; hudUp(); }
     },
@@ -867,6 +894,7 @@ function Fly(mode){
       if(tx>-tb.w-20) sprite('tower',tx,tb.y,tb.w,tb.h);
       grass(dist,ground);
       drawSun(0);
+      for(const o of objs) drawGate(o);
       drawHero('hero',hx(),h.y,{hurt:h.hurt});
       wheel(hx(),h.y-HERO_H-10,22,spin);
     }
