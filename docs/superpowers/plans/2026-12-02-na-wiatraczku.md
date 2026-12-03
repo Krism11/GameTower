@@ -914,11 +914,16 @@ Było:
 
 Ma być:
 ```js
-        say('+10',hx(),Math.max(70,h.y-HERO_H-20));
+        say('+10',hx(),Math.max(130,h.y-HERO_H-20));
 ```
 
 Napis zostaje przy postaci, gdy leci nisko, a schodzi pod HUD, gdy jest pod
 sufitem.
+
+Dlaczego 130, a nie 70: `say()` nadaje napisowi `vy:-60` i nie tłumi go dla
+tekstu, więc przez sekundę życia wznosi się o 60 px. Start na 70 kończyłby się
+na 10 — czyli dokładnie na HUD-zie, tyle że w najbledszych klatkach. Próg musi
+być ustawiony tak, żeby **koniec** lotu napisu był czysty, nie początek.
 
 **e) Zebranie promyka jest ledwo widoczne.** Zgłoszone jako „czyta się, ale nie
 jest głośne": iskry blade, „+1" tuż przy postaci. W `update`, w gałęzi promyka,
@@ -958,6 +963,22 @@ Ma być:
 ```markdown
 „Kartka gier" — pięć gier narysowanych flamastrami na jednej kartce, w jednym
 pliku HTML, bez zależności i bez budowania.
+```
+
+- [ ] **Step 3b: Poprawić nieaktualną listę metod w README**
+
+Akapit „Jak to jest zbudowane" wymienia zestaw metod, który każda gra zwraca, a
+pomija `resize` — mają je `Catch`, `Climb` i `Fly`.
+
+Było:
+```markdown
+(`start`, `key`, `tap`, `move`, `update`, `draw`, `tint`, `finish`), a wspólny
+```
+
+Ma być:
+```markdown
+(`start`, `key`, `tap`, `move`, `update`, `draw`, `tint`, `finish`, a czasem
+`resize`), a wspólny
 ```
 
 - [ ] **Step 4: Przegląd końcowy wszystkich gier**
