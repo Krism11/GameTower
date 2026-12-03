@@ -25,7 +25,8 @@ więc działa też z pendrive'a i bez internetu (poza fontem z Google Fonts).
 
 Wszystko siedzi w `index.html`: style, kod i grafika jako base64 w obiekcie
 `SPR`. Każda gra to funkcja zwracająca obiekt z tym samym zestawem metod
-(`start`, `key`, `tap`, `move`, `update`, `draw`, `tint`, `finish`), a wspólny
+(`start`, `key`, `tap`, `move`, `update`, `draw`, `tint`, `finish`, a czasem
+`resize`), a wspólny
 silnik dokłada menu, HUD, pauzę, serduszka, tryb łatwy, dźwięk, listę wyników
 i stopniowe ciemnienie kartki do zmierzchu.
 

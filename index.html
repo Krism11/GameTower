@@ -905,7 +905,7 @@ function Fly(mode){
       dist += v*dt;
       if(dist>=len){
         dist=len; phase='sun'; pt=0; score+=10;
-        say('+10',hx(),Math.max(70,h.y-HERO_H-20));
+        say('+10',hx(),Math.max(130,h.y-HERO_H-20));
         showBanner('Jesteś u słońca!'); confetti(); hudUp();
         return;
       }
