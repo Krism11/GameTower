@@ -1,6 +1,6 @@
 # GameTower
 
-„Kartka gier" — cztery gry narysowane flamastrami na jednej kartce, w jednym
+„Kartka gier" — pięć gier narysowanych flamastrami na jednej kartce, w jednym
 pliku HTML, bez zależności i bez budowania.
 
 **Zagraj:** https://krism11.github.io/GameTower/
@@ -12,6 +12,7 @@ pliku HTML, bez zależności i bez budowania.
 - **Biegiem do wieży** — skacz nad przeszkodami i dobiegnij do drzwi.
 - **Najwyższa wieża** — upuszczaj piętra równo jedno na drugie.
 - **Wieża w górę** — wspinaj się z piętra na piętro, zanim dogoni cię cień.
+- **Na wiatraczku** — trzymaj wiatraczek, żeby lecieć w górę, i dotrzyj do słońca.
 
 Każda gra ma tryb łatwy: wolniejszy i bez przegrywania.
 

@@ -137,10 +137,10 @@ const GAMES={
          easy:'Prowadzisz ludzika strzałkami, palcem albo myszką. Cienia nie ma, a gdy spadniesz, wracasz na ostatnie piętro.'},
     modes:[['normal','Zwykła'],['easy','Łatwa']]},
   fly:{name:'Na wiatraczku', short:'Trzymaj wiatraczek i leć do słońca',
-    lead:'Dziewczynka wyjmuje wiatraczek z górnego piętra i trzyma go przed sobą. Dopóki trzymasz, wiatr ją unosi. Puścisz — opada. Trzeba przelecieć przez bazgroły aż do słońca.',
+    lead:'Dziewczynka wyjmuje wiatraczek z górnego piętra i trzyma go w uniesionych rękach. Dopóki trzymasz, wiatr ją unosi. Puścisz — opada. Trzeba przelecieć przez bazgroły aż do słońca.',
     extra:'Promyki w przerwach dają punkt. Wyżej czekają bazgroły, które lecą naprzeciw. Góra kartki zatrzymuje, trawa zabiera serduszko.',
-    how:{normal:'Trzymasz spację, strzałkę w górę albo palec na kartce. Im dłużej trzymasz, tym wyżej lecisz.',
-         easy:'Trzymasz spację albo palec na kartce. Bazgrołów nie ma, a uderzenia nic nie kosztują.'},
+    how:{normal:'Trzymasz spację, strzałkę w górę, W albo palec na kartce. Im dłużej trzymasz, tym wyżej lecisz.',
+         easy:'Trzymasz spację, strzałkę w górę, W albo palec na kartce. Bazgrołów nie ma, a uderzenia nic nie kosztują.'},
     modes:[['normal','Zwykła'],['easy','Łatwa']]}
 };
 const EASY_NOTE='Łatwa gra jest wolniejsza i się nie kończy. Zamykasz ją przyciskiem „Pauza”.';
@@ -858,6 +858,7 @@ function Fly(mode){
     for(let y=bot+15;y<ground+22;y+=26)
       drawBlot({x:sx+Math.sin(y*.3+o.d)*5,y:y,r:15,seed:(o.d+y)%97});
   }
+  // true = gra się właśnie skończyła; wywołujący MUSI natychmiast wyjść z update
   function uderz(){
     if(h.hurt>0) return false;
     h.hurt=1.2; ouch();
@@ -904,7 +905,7 @@ function Fly(mode){
       dist += v*dt;
       if(dist>=len){
         dist=len; phase='sun'; pt=0; score+=10;
-        say('+10',hx(),h.y-HERO_H-20);
+        say('+10',hx(),Math.max(70,h.y-HERO_H-20));
         showBanner('Jesteś u słońca!'); confetti(); hudUp();
         return;
       }
@@ -927,7 +928,7 @@ function Fly(mode){
         if(o.t==='ray'){
           if(!o.got&&Math.hypot(sx-hx(),o.y-(h.y-HERO_H*.5))<48){
             o.got=true; score++; hudUp();
-            spark(sx,o.y,'#ffd900',9); say('+1',sx,o.y-10,'#1b93dc');
+            spark(sx,o.y,'#ffd900',14); say('+1',sx,o.y-30,'#1b93dc');
             beep(700,1150,.1,'triangle',.1);
           }
           continue;
