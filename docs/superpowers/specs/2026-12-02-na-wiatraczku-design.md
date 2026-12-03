@@ -28,7 +28,8 @@ jedynej rzeczy, w której liczy się ciągłe dozowanie siły, a nie pojedyncze
 trafienie w moment.
 
 Poza zakresem: tryb dla dwojga, nowa grafika, zmiany w czterech istniejących
-grach.
+grach. Wyjątek: w „Biegiem do wieży” licznik metrów odświeża się co 10 m, tak jak
+w nowej grze, a dwa miejsca zmieniające serca i punkty odświeżają teraz HUD.
 
 ## Rozgrywka
 
