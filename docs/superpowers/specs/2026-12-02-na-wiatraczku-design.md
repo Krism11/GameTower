@@ -88,6 +88,11 @@ Od etapu 2. Lecą z prawej strony naprzeciw, na losowej wysokości, szybciej ni�
 przesuwa się trasa. Rysowane przez `drawBird`. Nie zrzucają kropli — to zostaje
 elementem „Łap promyki".
 
+Bazgroł nie zabiera serca, dopóki dziewczynka jest w oknie bramki, czyli tuż
+przed otworem i tuż za nim. Od etapu trzeciego otwór jest węższy niż zasięg
+bazgrołu, więc bez tej zasady część uderzeń byłaby nie do uniknięcia. Bazgroł
+przelatuje wtedy przez nią nieszkodliwie i nadal go widać.
+
 ### Promyki
 
 Unoszą się w środku przerwy w bramce, z szansą 50% na bramkę. Punkt za sztukę,

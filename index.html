@@ -840,7 +840,7 @@ function Fly(mode){
     v=(easy?200:260)+(level-1)*34;
     len=3200+level*600;
     objs=[];
-    const gap=Math.max(150,(easy?300:240)-(level-1)*14);
+    const gap=Math.max(180,(easy?300:240)-(level-1)*14);
     let d=700;
     while(d<len-400){
       const lo=gap/2+(SUFIT-HERO_H*.9)+20, hi=ground-gap/2-40;
@@ -920,8 +920,10 @@ function Fly(mode){
         }
         for(const b of birds) b.x+=b.vx*dt;
         birds=birds.filter(b=>b.x>-120);
-        if(h.hurt<=0){
-          const traf=birds.find(b=>Math.abs(b.x-hx())<52&&Math.abs(b.y-(h.y-HERO_H*.5))<46);
+        // bramka właśnie ją sprawdza: wtedy bazgroł nie zabiera serca (przerwa bywa węższa niż jego zasięg)
+        const wBramce=objs.some(o=>o.t==='gate'&&Math.abs(o.d-dist)<28+HERO_W*.3);
+        if(h.hurt<=0&&!wBramce){
+          const traf=birds.find(b=>Math.abs(b.x-hx())<52&&Math.abs(b.y-(h.y-HERO_H*.5))<34);
           if(traf){ traf.x=-9999; if(uderz()) return; }
         }
       }
