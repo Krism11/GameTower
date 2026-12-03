@@ -868,6 +868,76 @@ Sprawdzić:
 
 Potem przywrócić rozmiar `desktop` i powtórzyć pomiar — na szerokim ekranie pięć kafelków ma się układać 2 + 2 + 1 bez dziur.
 
+- [ ] **Step 2b: Poprawić drobiazgi uzbierane w przeglądach**
+
+Pięć małych zmian, każda zgłoszona w przeglądzie wcześniejszego zadania. Żadna
+nie zmienia rozgrywki.
+
+**a) Opisy sterowania kłamią.** Kod przyjmuje `keys.Space||keys.ArrowUp||keys.KeyW`
+plus dotyk, a opisy wymieniają mniej. W `GAMES.fly` zamienić:
+
+Było:
+```js
+    how:{normal:'Trzymasz spację, strzałkę w górę albo palec na kartce. Im dłużej trzymasz, tym wyżej lecisz.',
+         easy:'Trzymasz spację albo palec na kartce. Bazgrołów nie ma, a uderzenia nic nie kosztują.'},
+```
+
+Ma być:
+```js
+    how:{normal:'Trzymasz spację, strzałkę w górę, W albo palec na kartce. Im dłużej trzymasz, tym wyżej lecisz.',
+         easy:'Trzymasz spację, strzałkę w górę, W albo palec na kartce. Bazgrołów nie ma, a uderzenia nic nie kosztują.'},
+```
+
+**b) Opis nie zgadza się z rysunkiem.** `lead` mówi, że trzyma wiatraczek „przed
+sobą", a sprite ma ręce uniesione i wiatraczek rysowany jest nad nimi. W
+`GAMES.fly` zamienić w `lead` fragment:
+
+Było: `i trzyma go przed sobą.`
+Ma być: `i trzyma go w uniesionych rękach.`
+
+**c) Niezmiennik `uderz()` nie jest nigdzie zapisany.** Trzy miejsca wywołania
+polegają na tym, że po `true` trzeba natychmiast wyjść z `update`, a pilnuje
+tego wyłącznie konwencja. Dopisać komentarz bezpośrednio nad `function uderz(){`:
+
+```js
+  // true = gra się właśnie skończyła; wywołujący MUSI natychmiast wyjść z update
+```
+
+**d) „+10" może wylądować na HUD-zie.** Przy suficie `h.y-HERO_H-20` wypada
+około 18 px od góry, czyli wprost na liczniku punktów. W `update`, w bloku
+dolotu, zamienić:
+
+Było:
+```js
+        say('+10',hx(),h.y-HERO_H-20);
+```
+
+Ma być:
+```js
+        say('+10',hx(),Math.max(70,h.y-HERO_H-20));
+```
+
+Napis zostaje przy postaci, gdy leci nisko, a schodzi pod HUD, gdy jest pod
+sufitem.
+
+**e) Zebranie promyka jest ledwo widoczne.** Zgłoszone jako „czyta się, ale nie
+jest głośne": iskry blade, „+1" tuż przy postaci. W `update`, w gałęzi promyka,
+zamienić:
+
+Było:
+```js
+            spark(sx,o.y,'#ffd900',9); say('+1',sx,o.y-10,'#1b93dc');
+```
+
+Ma być:
+```js
+            spark(sx,o.y,'#ffd900',14); say('+1',sx,o.y-30,'#1b93dc');
+```
+
+Po tych zmianach wejść do gry i sprawdzić wzrokowo: opisy obu trybów na ekranie
+wyboru, zebranie promyka w trakcie etapu, oraz „+10" przy dolocie z postacią
+dociśniętą do sufitu (trzymając wiatr przez cały czas).
+
 - [ ] **Step 3: Uzupełnić README**
 
 W `README.md` w sekcji `## Gry` dopisać po pozycji „Wieża w górę":
